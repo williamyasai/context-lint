@@ -1,4 +1,4 @@
-"""Command line: scan, baseline, check."""
+"""Command line: scan, baseline, check, rules."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,8 @@ from .copies import find_copies
 from .dead import find_dead
 from .files import tracked_files
 from .findings import Finding, merge
-from .report import write_report
+from .report import RULE_TITLES, write_report
+from .rules import RulesError, find_rules
 
 
 def run_scan(repo: Path) -> list[Finding]:
@@ -24,6 +25,27 @@ def _counts(findings: list[Finding]) -> str:
     return f"{n('copy')} copies, {n('dead')} dead code, {n('look-at')} look at"
 
 
+def _rules(repo: Path, out: Path | None) -> int:
+    try:
+        res = find_rules(repo)
+    except RulesError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    out = (out or Path(tempfile.mkdtemp(prefix="context-lint-rules-"))).resolve()
+    write_report(out, repo, res.findings, RULE_TITLES, res.checked, res.skipped)
+    for f in res.findings:
+        locs = ", ".join(f"{l.file}:{l.start}-{l.end}" for l in f.locations)
+        print(f"{f.kind.upper()}: {f.summary} [{locs}]")
+    n = lambda k: sum(f.kind == k for f in res.findings)  # noqa: E731
+    print(f"{n('repeat')} repeats, {n('conflict')} conflicts in {len(res.checked)} file(s)")
+    if res.skipped:
+        print(f"skipped {len(res.skipped)} file(s) over the cap of 20:")
+        for f in res.skipped:
+            print(f"  {f}")
+    print(f"report: {out / 'report.html'}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="context-lint")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -34,9 +56,14 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("repo", type=Path)
     c = sub.add_parser("check", help="exit 1 on findings not in the baseline")
     c.add_argument("repo", type=Path)
+    r = sub.add_parser("rules", help="ask a model for repeated and conflicting rules")
+    r.add_argument("repo", type=Path)
+    r.add_argument("--out", type=Path, default=None)
     args = ap.parse_args(argv)
 
     repo = args.repo.resolve()
+    if args.cmd == "rules":
+        return _rules(repo, args.out)
     findings = run_scan(repo)
 
     if args.cmd == "scan":
