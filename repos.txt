@@ -1,0 +1,23 @@
+# context-lint monthly pass: one repo per line as `full path | test command`.
+# A repo with no test command gets no deletion PR, only the report.
+# The commands run in a fresh clone; if they fail there, no PR is opened.
+/home/williamyasai/code/admin/budget |
+/home/williamyasai/code/admin/economic-outlook | uv run --extra dev pytest -q
+/home/williamyasai/code/admin/homeIndex |
+/home/williamyasai/code/admin/personaltax |
+/home/williamyasai/code/admin/taxes-legal | python3 -m pytest -q
+/home/williamyasai/code/datalabs/domainCatalog | uv run --extra dev pytest -q
+/home/williamyasai/code/datalabs/repoReads |
+/home/williamyasai/code/datalabs/scrapeKit | uv run --extra dev pytest -q
+/home/williamyasai/code/datalabs/zozoSales | python3 -m pytest -q
+/home/williamyasai/code/foreman/bookTreeSite |
+/home/williamyasai/code/foreman/scheduler | npm ci && npm test
+/home/williamyasai/code/foreman/serverHost | python3 -m pytest -q
+/home/williamyasai/code/harness/claude-harness |
+/home/williamyasai/code/harness/harness-sandbox |
+/home/williamyasai/code/harness/sandbox | python3 -m pytest -q
+/home/williamyasai/code/homeNode | python3 -m pytest -q
+/home/williamyasai/code/microapps/calcPilot | npm test
+/home/williamyasai/code/microapps/mahjongTrainer | npm ci && npm test
+/home/williamyasai/code/microapps/studioKit | npm ci && npm test
+/home/williamyasai/code/microapps/timeAudit |
